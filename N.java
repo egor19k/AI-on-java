@@ -1,4 +1,5 @@
 import java.util.Random;
+import java.util.function.DoubleUnaryOperator;
 
 public class N {
     public double[] I;
@@ -33,13 +34,15 @@ public class N {
     public double s(double x) {
         return 1.0 / (1.0 + Math.exp(-x));
     }
+
     public double sd(double x) {
         return x * (1.0 - x);
     }
-    
+
     public double tanh(double x) {
         return Math.tanh(x);
     }
+
     public double tanh_d(double x) {
         return 1.0 - (x * x);
     }
@@ -47,7 +50,7 @@ public class N {
     public double[] softmax(double[] z) {
         double max = z[0];
         for (int i = 1; i < z.length; i++) if (z[i] > max) max = z[i];
-    
+
         double[] out = new double[z.length];
         double sum = 0;
         for (int i = 0; i < z.length; i++) {
@@ -57,7 +60,7 @@ public class N {
         for (int i = 0; i < z.length; i++) out[i] /= sum;
         return out;
     }
-    
+
     public double neuron(double[] X, double[] W) {
         double sum = 0;
         for (int i = 0; i < X.length; i++) {
@@ -161,6 +164,60 @@ public class N {
         return err / O.length;
     }
 
+    public void hebbian(double reward) {
+        double[] prev = I;
+
+        for (int L = 0; L < W.length; L++) {
+            int nIn  = prev.length;
+            int nOut = W[L][0].length;
+            double[] y = new double[nOut];
+            for (int j = 0; j < nOut; j++) {
+                double sum = 0;
+                for (int i = 0; i < nIn; i++) {
+                    sum += W[L][i][j] * prev[i];
+                }
+                y[j] = sum;
+            }
+            for (int j = 0; j < nOut; j++) {
+                for (int i = 0; i < nIn; i++) {
+                    W[L][i][j] += lr * reward * y[j] * (prev[i] - y[j] * W[L][i][j]);
+                }
+            }
+            double[] next = new double[nOut];
+            for (int j = 0; j < nOut; j++) {
+                next[j] = s(y[j]);
+            }
+            prev = next;
+        }
+    }
+
+    public void hebbian(double reward, DoubleUnaryOperator activ) {
+        double[] prev = I;
+
+        for (int L = 0; L < W.length; L++) {
+            int nIn  = prev.length;
+            int nOut = W[L][0].length;
+            double[] y = new double[nOut];
+            for (int j = 0; j < nOut; j++) {
+                double sum = 0;
+                for (int i = 0; i < nIn; i++) {
+                    sum += W[L][i][j] * prev[i];
+                }
+                y[j] = sum;
+            }
+            for (int j = 0; j < nOut; j++) {
+                for (int i = 0; i < nIn; i++) {
+                    W[L][i][j] += lr * reward * y[j] * (prev[i] - y[j] * W[L][i][j]);
+                }
+            }
+            double[] next = new double[nOut];
+            for (int j = 0; j < nOut; j++) {
+                next[j] = activ.applyAsDouble(y[j]);
+            }
+            prev = next;
+        }
+    }
+
     public void train(double[][][] D, int E) {
         for (int e = 0; e < E; e++) {
             for (int s = 0; s < D.length; s++) {
@@ -169,6 +226,7 @@ public class N {
             }
         }
     }
+
     public void train(double[][][] D) {
         train(D, 4000);
     }
