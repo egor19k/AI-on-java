@@ -31,23 +31,23 @@ public class N {
         }
     }
 
-    public static double s(double x) {
+    public static double ss(double x) {
         return 1.0 / (1.0 + Math.exp(-x));
     }
 
-    public static double sd(double x) {
+    public static double ssd(double x) {
         return x * (1.0 - x);
     }
 
-    public static double tanh(double x) {
+    public static double stanh(double x) {
         return Math.tanh(x);
     }
 
-    public static double tanh_d(double x) {
+    public static double stanh_d(double x) {
         return 1.0 - (x * x);
     }
 
-    public static double[] softmax(double[] z) {
+    public static double[] ssoftmax(double[] z) {
         double max = z[0];
         for (int i = 1; i < z.length; i++) if (z[i] > max) max = z[i];
 
@@ -61,7 +61,7 @@ public class N {
         return out;
     }
 
-    public static double neuron(double[] X, double[] W) {
+    public static double sneuron(double[] X, double[] W) {
         double sum = 0;
         for (int i = 0; i < X.length; i++) {
             sum = sum + X[i] * W[i];
