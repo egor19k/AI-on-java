@@ -31,6 +31,44 @@ public class N {
         }
     }
 
+    public static double s(double x) {
+        return 1.0 / (1.0 + Math.exp(-x));
+    }
+
+    public static double sd(double x) {
+        return x * (1.0 - x);
+    }
+
+    public static double tanh(double x) {
+        return Math.tanh(x);
+    }
+
+    public static double tanh_d(double x) {
+        return 1.0 - (x * x);
+    }
+
+    public static double[] softmax(double[] z) {
+        double max = z[0];
+        for (int i = 1; i < z.length; i++) if (z[i] > max) max = z[i];
+
+        double[] out = new double[z.length];
+        double sum = 0;
+        for (int i = 0; i < z.length; i++) {
+            out[i] = Math.exp(z[i] - max);
+            sum += out[i];
+        }
+        for (int i = 0; i < z.length; i++) out[i] /= sum;
+        return out;
+    }
+
+    public static double neuron(double[] X, double[] W) {
+        double sum = 0;
+        for (int i = 0; i < X.length; i++) {
+            sum = sum + X[i] * W[i];
+        }
+        return sum;
+    }
+
     public double s(double x) {
         return 1.0 / (1.0 + Math.exp(-x));
     }
